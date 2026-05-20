@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  - job_name: "mathworld-server"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mathworld-server:8080"]
+
+  - job_name: "mathworld-h5"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mathworld-h5:80"]
+
+  - job_name: "redis"
+    static_configs:
+      - targets: ["mathworld-redis:6379"]
+
+  - job_name: "mysql"
+    static_configs:
+      - targets: ["mathworld-mysql:3306"]
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

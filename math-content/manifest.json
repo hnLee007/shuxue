@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "name": "mathworld-content",
+  "description": "数理世界大冒险 - 内容资源清单",
+  "baseUrl": "https://cdn.mathworld.com",
+  "files": [
+    {
+      "path": "levels/grade1.json",
+      "url": "https://cdn.mathworld.com/levels/grade1.json",
+      "md5": "",
+      "size": 0
+    },
+    {
+      "path": "schema/level_schema.json",
+      "url": "https://cdn.mathworld.com/schema/level_schema.json",
+      "md5": "",
+      "size": 0
+    }
+  ],
+  "cacheControl": {
+    "levels": "max-age=3600",
+    "assets": "max-age=2592000",
+    "schema": "max-age=86400"
+  }
+}

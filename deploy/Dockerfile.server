@@ -1,0 +1,38 @@
+FROM golang:1.22-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates tzdata
+
+WORKDIR /build
+
+COPY mathworld-server/go.mod mathworld-server/go.sum ./
+RUN go mod download
+
+COPY mathworld-server/ ./
+
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -ldflags="-s -w -X main.Version=${VERSION:-dev}" \
+    -o /build/bin/server \
+    ./cmd/server
+
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata curl
+
+RUN addgroup -g 1000 mathworld && \
+    adduser -u 1000 -G mathworld -s /bin/sh -D mathworld
+
+WORKDIR /app
+
+COPY --from=builder /build/bin/server .
+COPY mathworld-server/internal/database/init.sql ./database/
+
+RUN chown -R mathworld:mathworld /app
+
+USER mathworld
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+ENTRYPOINT ["./server"]

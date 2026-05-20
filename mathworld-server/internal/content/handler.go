@@ -1,0 +1,9 @@
+package handler
+
+type Handler struct{}
+
+func New() *Handler {
+	return &Handler{}
+}
+
+func (h *Handler) RegisterRoutes(mux interface{}) {}

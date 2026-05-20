@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mathworld.dev/schema/level.json",
+  "title": "数理世界大冒险 关卡配置规范",
+  "type": "object",
+  "required": ["id", "title", "grade", "semester", "unit", "subject", "scene", "objects", "steps", "interactions", "animations", "feedback"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^G[1-6]_U[0-9]+_L[0-9]+$",
+      "description": "关卡唯一标识，格式：G{年级}_U{单元}_L{课序号}"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "关卡标题"
+    },
+    "grade": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "年级"
+    },
+    "semester": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "description": "学期"
+    },
+    "unit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "单元编号"
+    },
+    "subject": {
+      "type": "string",
+      "description": "所属知识模块"
+    },
+    "scene": {
+      "type": "string",
+      "description": "场景主题名称"
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RenderObject"
+      },
+      "description": "关卡中所有可视化对象"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/Step"
+      },
+      "description": "教学步骤序列"
+    },
+    "interactions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Interaction"
+      },
+      "description": "用户可进行的交互操作"
+    },
+    "animations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Animation"
+      },
+      "description": "动画序列配置"
+    },
+    "feedback": {
+      "$ref": "#/definitions/Feedback",
+      "description": "反馈文案"
+    }
+  },
+  "definitions": {
+    "RenderObject": {
+      "type": "object",
+      "required": ["id", "type", "x", "y", "width", "height", "zIndex"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["rect", "circle", "text", "image", "polygon"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 },
+        "zIndex": { "type": "integer" },
+        "props": { "type": "object" }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "required": ["id", "instruction", "hint", "validation"],
+      "properties": {
+        "id": { "type": "string" },
+        "instruction": { "type": "string" },
+        "hint": { "type": "string" },
+        "validation": {
+          "type": "object",
+          "required": ["type", "expected"],
+          "properties": {
+            "type": { "enum": ["equals", "range", "expression", "position", "collision"] },
+            "expected": {}
+          }
+        }
+      }
+    },
+    "Interaction": {
+      "type": "object",
+      "required": ["type", "targetId"],
+      "properties": {
+        "type": { "enum": ["drag", "tap", "draw_line", "rotate", "fill_blank"] },
+        "targetId": { "type": "string" },
+        "params": { "type": "object" }
+      }
+    },
+    "Animation": {
+      "type": "object",
+      "required": ["trigger", "type", "targetId", "duration"],
+      "properties": {
+        "trigger": { "enum": ["on_correct", "on_wrong", "on_step_complete", "on_level_start"] },
+        "type": { "enum": ["scale", "fade", "move", "shake", "lottie"] },
+        "targetId": { "type": "string" },
+        "duration": { "type": "number", "minimum": 0 },
+        "params": { "type": "object" }
+      }
+    },
+    "Feedback": {
+      "type": "object",
+      "required": ["correct", "wrong", "hint", "celebration"],
+      "properties": {
+        "correct": { "type": "string" },
+        "wrong": { "type": "string" },
+        "hint": { "type": "string" },
+        "celebration": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+# ===========================================
+# 灰度发布策略配置
+# 用于 Nginx Ingress Canary Deployment
+# ===========================================
+
+# ---- 阶段 1：金丝雀 5% ----
+# kubectl apply -f deploy/k8s/canary/
+#
+# 观察指标：
+#   - 错误率 < 1%
+#   - P95 延迟 < 500ms
+#   - 关卡完成率无显著下降
+#
+# 持续时间：至少 2 小时
+
+# ---- 阶段 2：扩大至 20% ----
+# 更新 canary-weight: 20
+#
+# 持续时间：至少 4 小时
+
+# ---- 阶段 3：扩大至 50% ----
+# 更新 canary-weight: 50
+#
+# 持续时间：至少 8 小时
+
+# ---- 阶段 4：全量 100% ----
+# kubectl delete -f deploy/k8s/canary/
+# 将 stable deployment 更新为新镜像版本
+
+# ---- 紧急回滚 ----
+# kubectl rollout undo deployment/server -n mathworld
+# kubectl rollout undo deployment/h5 -n mathworld
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-canary
+  namespace: mathworld
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: server
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: server
+        track: canary
+    spec:
+      containers:
+        - name: server
+          image: ghcr.io/mathworld/server:canary
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CANARY
+              value: "true"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: h5-canary
+  namespace: mathworld
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: h5
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: h5
+        track: canary
+    spec:
+      containers:
+        - name: h5
+          image: ghcr.io/mathworld/h5:canary
+          ports:
+            - containerPort: 80
+          env:
+            - name: CANARY
+              value: "true"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-canary
+  namespace: mathworld
+spec:
+  selector:
+    app: server
+    track: canary
+  ports:
+    - port: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: h5-canary
+  namespace: mathworld
+spec:
+  selector:
+    app: h5
+    track: canary
+  ports:
+    - port: 80
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mathworld-canary
+  namespace: mathworld
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "5"
+    nginx.ingress.kubernetes.io/canary-by-header: "x-canary"
+    nginx.ingress.kubernetes.io/canary-by-header-value: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mathworld.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: server-canary
+                port:
+                  number: 8080

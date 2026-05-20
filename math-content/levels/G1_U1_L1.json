@@ -1,0 +1,71 @@
+{
+  "id": "G1_U1_L1",
+  "title": "认识数字 1~5",
+  "grade": 1,
+  "semester": 1,
+  "unit": 1,
+  "subject": "5以内数的认识和加减法",
+  "scene": "数字小镇",
+  "objects": [
+    { "id": "bg_garden", "type": "rect", "x": 375, "y": 400, "width": 750, "height": 800, "zIndex": 0, "props": { "fill": "#D4F7C5" } },
+    { "id": "title_text", "type": "text", "x": 375, "y": 60, "width": 300, "height": 50, "zIndex": 10, "props": { "text": "认识数字 1~5", "fontSize": 28, "color": "#333" } },
+    { "id": "fruit_area", "type": "rect", "x": 375, "y": 350, "width": 600, "height": 300, "zIndex": 1, "props": { "fill": "#FFFDE7", "stroke": "#E0E0E0" } },
+    { "id": "fruit_1", "type": "circle", "x": 200, "y": 400, "width": 80, "height": 80, "zIndex": 5, "props": { "label": "🍎", "fill": "#FF6B6B" } },
+    { "id": "fruit_2", "type": "circle", "x": 310, "y": 380, "width": 80, "height": 80, "zIndex": 5, "props": { "label": "🍎", "fill": "#FF6B6B" } },
+    { "id": "fruit_3", "type": "circle", "x": 420, "y": 400, "width": 80, "height": 80, "zIndex": 5, "props": { "label": "🍎", "fill": "#FF6B6B" } },
+    { "id": "target_zone", "type": "rect", "x": 525, "y": 540, "width": 500, "height": 100, "zIndex": 2, "props": { "fill": "#E3F2FD", "stroke": "#64B5F6", "text": "把苹果拖到这里数一数", "fontSize": 18 } },
+    { "id": "answer_input", "type": "rect", "x": 375, "y": 680, "width": 200, "height": 60, "zIndex": 10, "props": { "fill": "#FFFFFF", "stroke": "#333", "text": "?个", "fontSize": 24 } },
+    { "id": "submit_btn", "type": "rect", "x": 375, "y": 760, "width": 160, "height": 50, "zIndex": 10, "props": { "fill": "#4CAF50", "text": "确定", "fontSize": 20, "color": "#FFF" } },
+    { "id": "hint_character", "type": "circle", "x": 80, "y": 700, "width": 60, "height": 60, "zIndex": 15, "props": { "label": "🤖", "fill": "#FFB74D" } }
+  ],
+  "steps": [
+    {
+      "id": "s1_intro",
+      "instruction": "小朋友，欢迎来到数字小镇！今天我们来认识数字 1~5 的好朋友。",
+      "hint": "仔细听，别着急动手哦~",
+      "validation": { "type": "expression", "expected": "0" }
+    },
+    {
+      "id": "s2_count_apples",
+      "instruction": "树上有 3 个红苹果，请你把苹果一个一个拖到篮子里，数一数有几个。",
+      "hint": "拖拽苹果到蓝色区域，边拖边数：1、2、3…",
+      "validation": { "type": "equals", "expected": 3 }
+    },
+    {
+      "id": "s3_write_number",
+      "instruction": "数完了吗？篮子里有几个苹果？请写下数字。",
+      "hint": "3 个苹果，就写数字 3",
+      "validation": { "type": "equals", "expected": 3 }
+    },
+    {
+      "id": "s4_draw_number",
+      "instruction": "现在请你用手指在屏幕上写一写数字 3 吧！",
+      "hint": "从上到下，从左到右，像个小耳朵~",
+      "validation": { "type": "expression", "expected": "true" }
+    },
+    {
+      "id": "s5_summary",
+      "instruction": "太棒了！你认识了数字 3，3 可以用 3 个苹果来表示，这就是数形结合！",
+      "hint": "",
+      "validation": { "type": "equals", "expected": 3 }
+    }
+  ],
+  "interactions": [
+    { "type": "drag", "targetId": "fruit_1", "params": { "dropZoneId": "target_zone", "snap": true } },
+    { "type": "drag", "targetId": "fruit_2", "params": { "dropZoneId": "target_zone", "snap": true } },
+    { "type": "drag", "targetId": "fruit_3", "params": { "dropZoneId": "target_zone", "snap": true } },
+    { "type": "tap", "targetId": "submit_btn", "params": {} },
+    { "type": "draw_line", "targetId": "answer_input", "params": { "digit": true } }
+  ],
+  "animations": [
+    { "trigger": "on_level_start", "type": "fade", "targetId": "hint_character", "duration": 800, "params": { "from": 0, "to": 1 } },
+    { "trigger": "on_correct", "type": "scale", "targetId": "hint_character", "duration": 600, "params": { "from": 1, "to": 1.3 } },
+    { "trigger": "on_wrong", "type": "shake", "targetId": "answer_input", "duration": 400, "params": { "amplitude": 10 } }
+  ],
+  "feedback": {
+    "correct": "太棒了！你数对了！",
+    "wrong": "再数一次看看？一个一个慢慢数~",
+    "hint": "用手指指着苹果，大声数出来：1、2、3！",
+    "celebration": "🎉 恭喜你！你已经是一个会数数的小数学家了！"
+  }
+}
